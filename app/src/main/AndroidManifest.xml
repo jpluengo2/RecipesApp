@@ -15,9 +15,34 @@
         android:theme="@style/Theme.Recipes"
         tools:targetApi="31">
         <activity
+            android:name=".activities.ReceiveImageActivity"
+            android:exported="true"
+            android:label="@string/share_image_target_label"
+            android:theme="@style/Theme.Recipes.TransparentDialog">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".activities.ReceiveVideoActivity"
+            android:exported="true"
+            android:label="@string/share_target_label"
+            android:theme="@style/Theme.Recipes.TransparentDialog">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".activities.CategoriesActivity"
+            android:exported="false" />
+        <activity
             android:name=".activities.DetailActivity"
             android:exported="false"
-            android:theme="@style/Theme.Recipes.NoActionBar"/>
+            android:theme="@style/Theme.Recipes.NoActionBar" />
         <activity
             android:name=".activities.RecipesActivity"
             android:exported="false" />

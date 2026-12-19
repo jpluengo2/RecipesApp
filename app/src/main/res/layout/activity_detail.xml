@@ -9,7 +9,7 @@
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
-        android:layout_height="180dp"
+        android:layout_height="200dp"
         android:theme="@style/ThemeOverlay.MaterialComponents.Dark">
 
         <com.google.android.material.appbar.CollapsingToolbarLayout
@@ -28,17 +28,17 @@
                     android:scaleType="centerCrop"
                     tools:src="@drawable/placeholder_food" />
 
-                <!-- Capa traslúcida sutil -->
+                <!-- Capa traslúcida inferior para legibilidad de métricas -->
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
+                    android:layout_height="52dp"
                     android:layout_gravity="bottom"
                     android:background="#66000000" />
 
                 <!-- Métricas nutricionales -->
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
+                    android:layout_height="52dp"
                     android:layout_gravity="bottom"
                     android:gravity="center"
                     android:orientation="horizontal"
@@ -108,31 +108,9 @@
                     android:layout_height="45dp"
                     android:layout_margin="8dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/cd_back"
                     android:src="@drawable/ic_back"
-                    android:textStyle="bold"
                     app:tint="@color/white" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
-
-                    <TextView
-                        android:id="@+id/tvDetailCategory"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_category_badge"
-                        android:text="Postres"/>
-
-                    <ImageButton
-                        android:id="@+id/btnEditCategory"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:src="@drawable/ic_edit"
-                        android:background="?attr/selectableItemBackgroundBorderless"/>
-
-                </LinearLayout>
 
             </FrameLayout>
 
@@ -155,25 +133,81 @@
                 android:id="@+id/tvDetailTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
+                android:layout_marginBottom="10dp"
                 android:textColor="#1B2631"
-                android:textSize="26sp"
+                android:textSize="25sp"
                 android:textStyle="bold"
                 tools:text="Título de la Receta" />
 
-            <!-- Sección Ingredientes con estilo de etiqueta Azul Acero -->
+            <!-- Etiqueta dorada de categoría + edición (izq) + Favorito y Compartir (der) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="22dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvDetailCategory"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_category_badge"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="#3E2723"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    tools:text="Atún" />
+
+                <ImageButton
+                    android:id="@+id/btnEditCategory"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="4dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/cd_edit_category"
+                    android:src="@drawable/ic_edit"
+                    app:tint="#5D6D7E" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <ImageButton
+                    android:id="@+id/btnFavorite"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/cd_toggle_favorite"
+                    android:src="@drawable/ic_favorite_border"
+                    app:tint="#5D6D7E" />
+
+                <ImageButton
+                    android:id="@+id/btnShare"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="4dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/cd_share_recipe"
+                    android:src="@drawable/ic_share"
+                    app:tint="#2E86C1" />
+
+            </LinearLayout>
+
+            <!-- Sección Ingredientes -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:background="#EBF5FB"
+                android:letterSpacing="0.1"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
                 android:text="Ingredientes"
                 android:textAllCaps="true"
                 android:textColor="#2E86C1"
                 android:textSize="13sp"
-                android:textStyle="bold"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:background="#EBF5FB"
-                android:letterSpacing="0.1"/>
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvIngredientsContent"
@@ -186,29 +220,121 @@
                 android:textSize="15sp"
                 tools:text="• Ingrediente 1\n• Ingrediente 2" />
 
-            <!-- Sección Preparación con estilo de etiqueta Azul Acero -->
+            <!-- Sección Preparación -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:background="#EBF5FB"
+                android:letterSpacing="0.1"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
                 android:text="Preparación"
                 android:textAllCaps="true"
                 android:textColor="#2E86C1"
                 android:textSize="13sp"
-                android:textStyle="bold"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:background="#EBF5FB"
-                android:letterSpacing="0.1"/>
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvInstructionsContent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:layout_marginBottom="28dp"
                 android:lineSpacingExtra="6dp"
                 android:textColor="#5D6D7E"
                 android:textSize="15sp"
-                tools:text="1. Paso uno\n2. Paso dos" />
+                tools:text="➤ Paso uno\n➤ Paso dos" />
+
+            <!-- Sección Vídeos Relacionados -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="#EBF5FB"
+                android:letterSpacing="0.1"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="@string/section_related_videos"
+                android:textAllCaps="true"
+                android:textColor="#2E86C1"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnWatchVideo"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/video_search_youtube"
+                            android:textAllCaps="false"
+                            android:textColor="@color/white"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="#C62828"
+                            app:cornerRadius="10dp"
+                            app:icon="@drawable/ic_play_video"
+                            app:iconGravity="textStart"
+                            app:iconPadding="8dp"
+                            app:iconTint="@color/white" />
+
+                        <ImageButton
+                            android:id="@+id/btnEditVideo"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="8dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/cd_edit_video"
+                            android:src="@drawable/ic_edit"
+                            app:tint="#5D6D7E" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvVideoStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/video_auto_subtitle"
+                        android:textColor="#7F8C8D"
+                        android:textSize="12.5sp" />
+
+                    <TextView
+                        android:id="@+id/btnSearchMoreVideos"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:paddingVertical="4dp"
+                        android:text="@string/video_search_more"
+                        android:textColor="#2E86C1"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        tools:visibility="visible" />
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

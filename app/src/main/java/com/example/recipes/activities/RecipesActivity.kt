@@ -1,13 +1,17 @@
 package com.example.recipes.activities
 
 import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
+import android.graphics.Color
 import android.os.Bundle
 import android.transition.TransitionManager
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.recipes.R
@@ -25,51 +29,151 @@ class RecipesActivity : AppCompatActivity() {
     private lateinit var adapter: RecipesAdapter
     private lateinit var db: AppDatabase
 
-    // Guardamos la referencia al buscador para cambiar su texto dinámicamente
     private var searchView: SearchView? = null
+    private var favoritesMenuItem: MenuItem? = null
     private var totalRecipesCount: Int = 0
+    private var favoriteRecipesCount: Int = 0
+    private var onlyFavorites: Boolean = false
+    private var activeCategoryFilter: String? = null
+    private var currentSearchQuery: String = ""
+
+    private val categoriesLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val selectedCategory = result.data?.getStringExtra(CategoriesActivity.EXTRA_SELECTED_CATEGORY)
+            if (!selectedCategory.isNullOrBlank()) {
+                activeCategoryFilter = selectedCategory
+                updateFilterBanner()
+                loadRecipes()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityRecipesBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Inicializar Room
         db = AppDatabase.getDatabase(this)
 
         initView()
     }
 
-    private fun initView() {
-        // CORRECCIÓN: Pasamos una lista vacía mutable como primer parámetro
-        adapter = RecipesAdapter(mutableListOf(), this::onItemClickListener)
-        binding.recyclerView.adapter = adapter
-        binding.recyclerView.layoutManager = LinearLayoutManager(this)
+    override fun onResume() {
+        super.onResume()
         loadRecipes()
     }
 
+    private fun initView() {
+        adapter = RecipesAdapter(
+            recipes = emptyList(),
+            onClick = this::onItemClickListener,
+            onFavoriteToggle = this::onFavoriteToggle
+        )
+        binding.recyclerView.adapter = adapter
+        binding.recyclerView.layoutManager = LinearLayoutManager(this)
 
+        binding.btnClearCategoryFilter.setOnClickListener {
+            activeCategoryFilter = null
+            onlyFavorites = false
+            updateFavoritesMenuIcon()
+            updateFilterBanner()
+            loadRecipes()
+        }
+
+        updateFilterBanner()
+    }
+
+    private fun updateFilterBanner() {
+        val category = activeCategoryFilter
+        when {
+            onlyFavorites && !category.isNullOrBlank() -> {
+                binding.tvActiveCategoryFilter.text =
+                    getString(R.string.favorites_and_category_filter_active, category)
+                binding.llCategoryFilter.visibility = View.VISIBLE
+            }
+            onlyFavorites -> {
+                binding.tvActiveCategoryFilter.text =
+                    getString(R.string.favorites_filter_active, favoriteRecipesCount)
+                binding.llCategoryFilter.visibility = View.VISIBLE
+            }
+            !category.isNullOrBlank() -> {
+                binding.tvActiveCategoryFilter.text =
+                    getString(R.string.category_filter_active, category)
+                binding.llCategoryFilter.visibility = View.VISIBLE
+            }
+            else -> {
+                binding.llCategoryFilter.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun updateFavoritesMenuIcon() {
+        val item = favoritesMenuItem ?: return
+        if (onlyFavorites) {
+            item.setIcon(R.drawable.ic_favorite_filled)
+            item.icon?.let { DrawableCompat.setTint(DrawableCompat.wrap(it).mutate(), Color.parseColor("#FFD54F")) }
+        } else {
+            item.setIcon(R.drawable.ic_favorite_border)
+            item.icon?.let { DrawableCompat.setTint(DrawableCompat.wrap(it).mutate(), Color.WHITE) }
+        }
+    }
 
     private fun loadRecipes() {
+        val category = activeCategoryFilter
+        val query = currentSearchQuery
+        val favOnly = onlyFavorites
+
         lifecycleScope.launch(Dispatchers.IO) {
-            val recipesList = db.recipeDao().getAll()
-            totalRecipesCount = recipesList.size
+            totalRecipesCount = db.recipeDao().countRecipes()
+            favoriteRecipesCount = db.recipeDao().countFavoriteRecipes()
+
+            val recipesList = when {
+                favOnly && !category.isNullOrBlank() && query.isNotBlank() ->
+                    db.recipeDao().searchFavoriteRecipesInCategory(category, query)
+                favOnly && !category.isNullOrBlank() ->
+                    db.recipeDao().getFavoritesByCategory(category)
+                favOnly && query.isNotBlank() ->
+                    db.recipeDao().searchFavoriteRecipes(query)
+                favOnly ->
+                    db.recipeDao().getFavorites()
+                !category.isNullOrBlank() && query.isNotBlank() ->
+                    db.recipeDao().searchRecipesInCategory(category, query)
+                !category.isNullOrBlank() ->
+                    db.recipeDao().getByCategory(category)
+                query.isNotBlank() ->
+                    db.recipeDao().searchRecipes(query)
+                else ->
+                    db.recipeDao().getAll()
+            }
 
             withContext(Dispatchers.Main) {
+                updateFilterBanner()
                 updateUI(recipesList)
-                // Actualizamos el texto del buscador si ya está creado
                 updateSearchHint()
             }
         }
     }
 
     private fun updateUI(recipes: List<Recipe>) {
-        // Animación suave al cambiar visibilidad
-        TransitionManager.beginDelayedTransition(binding.root)
+        val isEmptyNow = recipes.isEmpty()
+        val wasEmpty = binding.recyclerView.visibility != View.VISIBLE
 
-        if (recipes.isEmpty()) {
+        if (isEmptyNow != wasEmpty) {
+            TransitionManager.beginDelayedTransition(binding.root)
+        }
+
+        if (isEmptyNow) {
             binding.recyclerView.visibility = View.GONE
             binding.emptyPlaceholder.visibility = View.VISIBLE
+            if (onlyFavorites && currentSearchQuery.isBlank() && activeCategoryFilter.isNullOrBlank()) {
+                binding.tvEmptyTitle.setText(R.string.empty_favorites_title)
+                binding.tvEmptyAdvice.setText(R.string.empty_favorites_advice)
+            } else {
+                binding.tvEmptyTitle.setText(R.string.empty_list_title)
+                binding.tvEmptyAdvice.setText(R.string.empty_list_advice)
+            }
         } else {
             adapter.updateList(recipes)
             binding.recyclerView.visibility = View.VISIBLE
@@ -80,63 +184,66 @@ class RecipesActivity : AppCompatActivity() {
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.recipes_menu, menu)
         val searchItem = menu?.findItem(R.id.menu_search)
-
-        // This call is now correct because we will update the signature below
+        favoritesMenuItem = menu?.findItem(R.id.action_favorites)
+        updateFavoritesMenuIcon()
         initSearchView(searchItem)
-
         return true
     }
 
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_favorites -> {
+                onlyFavorites = !onlyFavorites
+                updateFavoritesMenuIcon()
+                updateFilterBanner()
+                loadRecipes()
+                true
+            }
+            R.id.action_categories -> {
+                categoriesLauncher.launch(Intent(this, CategoriesActivity::class.java))
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
+
     private fun initSearchView(searchItem: MenuItem?) {
-        // 1. Get the SearchView from the MenuItem
         searchView = searchItem?.actionView as? SearchView
 
-        // 2. Set the listener on the searchView instance
         searchView?.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
-                filterRecipes(query)
+                currentSearchQuery = query.orEmpty().trim()
+                loadRecipes()
                 return true
             }
 
             override fun onQueryTextChange(newText: String?): Boolean {
-                filterRecipes(newText)
+                currentSearchQuery = newText.orEmpty().trim()
+                loadRecipes()
                 return true
             }
         })
 
-        // 3. Update the hint immediately now that searchView is initialized
         updateSearchHint()
     }
 
-    private fun filterRecipes(query: String?) {
-        lifecycleScope.launch {
-            if (query.isNullOrEmpty()) {
-                // Si no hay texto, cargamos TODAS
-                loadRecipes()
-            } else {
-                // Si hay texto, buscamos en la BD
-                val filteredList = db.recipeDao().searchRecipes(query)
-                adapter.updateList(filteredList)
-            }
-        }
-    }
-
     private fun updateSearchHint() {
-        // FIX: Call getString() on the activity's context and pass the resource ID.
-        val hint = getString(R.string.search_hint, totalRecipesCount)
+        val hint = if (onlyFavorites) {
+            getString(R.string.search_favorites_hint, favoriteRecipesCount)
+        } else {
+            getString(R.string.search_hint, totalRecipesCount)
+        }
         searchView?.queryHint = hint
     }
 
-    private fun searchRecipes(query: String) {
+    private fun onFavoriteToggle(recipe: Recipe) {
+        val newFavoriteState = !recipe.isFavorite
         lifecycleScope.launch(Dispatchers.IO) {
-            val filteredList = if (query.isEmpty()) {
-                db.recipeDao().getAll()
-            } else {
-                db.recipeDao().searchRecipes(query)
-            }
-
+            db.recipeDao().updateFavorite(recipe.id, newFavoriteState)
             withContext(Dispatchers.Main) {
-                updateUI(filteredList)
+                val msg = if (newFavoriteState) R.string.favorite_added else R.string.favorite_removed
+                Toast.makeText(this@RecipesActivity, msg, Toast.LENGTH_SHORT).show()
+                loadRecipes()
             }
         }
     }

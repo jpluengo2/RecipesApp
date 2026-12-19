@@ -31,3 +31,6 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Local preview screenshots (kept locally, excluded from Git)
+docs/previews/
