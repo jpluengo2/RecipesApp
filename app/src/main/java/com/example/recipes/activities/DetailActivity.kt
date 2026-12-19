@@ -20,6 +20,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.example.recipes.R
 import com.example.recipes.data.entities.Category
@@ -135,6 +136,7 @@ class DetailActivity : AppCompatActivity() {
         val imageModel = ImageUtils.resolveImageModel(this, recipe.image)
         Glide.with(this)
             .load(imageModel)
+            .diskCacheStrategy(DiskCacheStrategy.NONE)
             .error(R.drawable.placeholder_food)
             .transform(CenterCrop())
             .into(binding.ivDetailImage)

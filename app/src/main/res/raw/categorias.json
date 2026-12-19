@@ -323,5 +323,10 @@
         "id":  65,
         "name":  "Otros Platos",
         "imagePath":  "cat_generico.jpg"
+    },
+    {
+        "id":  66,
+        "name":  "Dieta Vegana",
+        "imagePath":  "cat_vegano.jpg"
     }
 ]

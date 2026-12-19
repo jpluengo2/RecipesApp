@@ -110,69 +110,93 @@
             app:layout_constraintTop_toTopOf="@id/llNutrients"
             app:tint="#95A5A6" />
 
-        <!-- FILA 2: Foto cuadrada compacta + Título + Etiqueta dorada completa -->
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/ivRecipeImage"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:layout_marginTop="7dp"
-            android:scaleType="centerCrop"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/llNutrients"
-            app:shapeAppearanceOverlay="@style/RoundedSquare"
-            tools:src="@drawable/placeholder_food" />
-
-        <TextView
-            android:id="@+id/tvRecipeName"
+        <!-- FILA 2: Contenedor horizontal (Foto 72×72 + Título + Etiqueta dorada) sin solapamientos -->
+        <LinearLayout
+            android:id="@+id/llRow2"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:ellipsize="end"
-            android:lineSpacingMultiplier="0.95"
-            android:maxLines="2"
-            android:minLines="1"
-            android:textColor="#2C3E50"
-            android:textSize="13sp"
-            android:textStyle="bold"
+            android:layout_marginTop="7dp"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/ivRecipeImage"
-            app:layout_constraintTop_toTopOf="@id/ivRecipeImage"
-            tools:text="Mahi-Mahi en salsa de tomate y aceitunas" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/llNutrients">
 
-        <TextView
-            android:id="@+id/tvCategoryBadge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginTop="5dp"
-            android:background="@drawable/bg_category_badge"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:paddingHorizontal="9dp"
-            android:paddingVertical="2dp"
-            android:textColor="#3E2723"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            app:layout_constrainedWidth="true"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0"
-            app:layout_constraintStart_toEndOf="@id/ivRecipeImage"
-            app:layout_constraintTop_toBottomOf="@id/tvRecipeName"
-            tools:text="Quiches, Empanadas y Tartas Saladas" />
+            <FrameLayout
+                android:layout_width="72dp"
+                android:layout_height="72dp">
 
-        <androidx.constraintlayout.widget.Barrier
-            android:id="@+id/row2BottomBarrier"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:barrierDirection="bottom"
-            app:constraint_referenced_ids="ivRecipeImage,tvCategoryBadge" />
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/ivRecipeImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    app:shapeAppearanceOverlay="@style/RoundedSquare"
+                    tools:src="@drawable/placeholder_food" />
+
+                <ImageView
+                    android:id="@+id/ivVideoBadge"
+                    android:layout_width="26dp"
+                    android:layout_height="19dp"
+                    android:layout_gravity="bottom|end"
+                    android:layout_marginEnd="3dp"
+                    android:layout_marginBottom="3dp"
+                    android:contentDescription="@string/cd_has_saved_video"
+                    android:elevation="2dp"
+                    android:src="@drawable/ic_video_badge"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvRecipeName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:lineSpacingMultiplier="0.95"
+                    android:maxLines="2"
+                    android:minLines="1"
+                    android:textColor="#2C3E50"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    tools:text="Acelgas Marchitas con Chalotes y Vinagre" />
+
+                <TextView
+                    android:id="@+id/tvCategoryBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:background="@drawable/bg_category_badge"
+                    android:breakStrategy="balanced"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:lineSpacingMultiplier="0.92"
+                    android:maxLines="2"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="3dp"
+                    android:textColor="#3E2723"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold"
+                    tools:text="Verduras Asadas y Guarniciones" />
+            </LinearLayout>
+
+        </LinearLayout>
 
         <!-- FILA 3: Descripción de borde a borde (2 líneas colapsada, ancho completo al expandir) -->
         <TextView
             android:id="@+id/tvRecipeDescription"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="7dp"
             android:layout_marginEnd="4dp"
             android:ellipsize="end"
             android:lineSpacingMultiplier="0.98"
@@ -181,8 +205,8 @@
             android:textSize="11sp"
             app:layout_constraintEnd_toStartOf="@id/ivExpand"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/row2BottomBarrier"
-            tools:text="La salsa de tomate al estilo siciliano tiene mucho sabor mediterráneo, gracias a la piel de naranja y aceitunas." />
+            app:layout_constraintTop_toBottomOf="@id/llRow2"
+            tools:text="Los tallos de las acelgas no se deben tirar a la basura; añaden textura y una combinación refrescante." />
 
         <ImageView
             android:id="@+id/ivExpand"

@@ -64,6 +64,7 @@
     <string name="online_images_empty">No se encontraron fotos. Prueba con otro término más sencillo.</string>
     <string name="online_images_error">No se pudo conectar para buscar fotos. Comprueba tu conexión.</string>
     <string name="online_images_open_google">Abrir en Google Imágenes</string>
+    <string name="online_images_google_hint">En Google: mantén pulsada la foto → «Compartir imagen» → Recipes</string>
     <string name="online_images_downloading">Guardando y estandarizando foto…</string>
     <string name="category_image_standardized">Foto estandarizada (512×512) lista</string>
     <string name="category_image_error">No se pudo procesar la imagen seleccionada</string>
@@ -79,4 +80,5 @@
     <string name="cd_edit_category">Editar categoría</string>
     <string name="cd_add_category">Añadir categoría</string>
     <string name="cd_back">Volver</string>
+    <string name="cd_has_saved_video">Receta con vídeo guardado</string>
 </resources>

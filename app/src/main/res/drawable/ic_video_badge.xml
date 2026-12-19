@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="19dp"
+    android:viewportWidth="26"
+    android:viewportHeight="19">
+    <!-- Borde blanco fino para destacar sobre cualquier foto gastronómica -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5,0.5 L21,0.5 A4.5,4.5 0 0,1 25.5,5 L25.5,14 A4.5,4.5 0 0,1 21,18.5 L5,18.5 A4.5,4.5 0 0,1 0.5,14 L0.5,5 A4.5,4.5 0 0,1 5,0.5 Z" />
+    <!-- Fondo rojo estilo vídeo -->
+    <path
+        android:fillColor="#FFD32F2F"
+        android:pathData="M5.4,1.7 L20.6,1.7 A3.7,3.7 0 0,1 24.3,5.4 L24.3,13.6 A3.7,3.7 0 0,1 20.6,17.3 L5.4,17.3 A3.7,3.7 0 0,1 1.7,13.6 L1.7,5.4 A3.7,3.7 0 0,1 5.4,1.7 Z" />
+    <!-- Triángulo Play blanco centrado -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M10.4,5.7 L17.4,9.5 L10.4,13.3 Z" />
+</vector>

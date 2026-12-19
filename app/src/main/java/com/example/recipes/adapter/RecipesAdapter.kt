@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.example.recipes.R
 import com.example.recipes.data.entities.Recipe
 import com.example.recipes.databinding.ItemRecipeBinding
@@ -110,9 +111,14 @@ class RecipesAdapter(
             // 5. Imagen con Glide a través de ImageUtils (soporta drawables y fotos personalizadas)
             Glide.with(ivRecipeImage.context)
                 .load(ImageUtils.resolveImageModel(ivRecipeImage.context, recipe.image))
+                .diskCacheStrategy(DiskCacheStrategy.NONE)
                 .error(R.drawable.placeholder_food)
                 .centerCrop()
                 .into(ivRecipeImage)
+
+            // 6. Indicador discreto de vídeo guardado en la esquina inferior derecha de la foto
+            ivVideoBadge.visibility =
+                if (!recipe.videoUrl.isNullOrBlank()) View.VISIBLE else View.GONE
 
             root.setOnClickListener { onClick(recipe) }
         }

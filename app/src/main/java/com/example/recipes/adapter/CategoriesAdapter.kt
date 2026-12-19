@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.example.recipes.R
 import com.example.recipes.data.entities.Category
 import com.example.recipes.databinding.ItemCategoryBinding
@@ -44,6 +45,7 @@ class CategoriesAdapter(
             val imageModel = ImageUtils.resolveImageModel(ivCategoryImage.context, category.imagePath)
             Glide.with(ivCategoryImage.context)
                 .load(imageModel)
+                .diskCacheStrategy(DiskCacheStrategy.NONE)
                 .error(R.drawable.placeholder_food)
                 .centerCrop()
                 .into(ivCategoryImage)

@@ -14,12 +14,13 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="10dp">
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="8dp">
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/ivCategoryImage"
-            android:layout_width="60dp"
-            android:layout_height="60dp"
+            android:layout_width="54dp"
+            android:layout_height="54dp"
             android:scaleType="centerCrop"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -31,30 +32,31 @@
             android:id="@+id/tvCategoryName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="4dp"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:lineSpacingMultiplier="0.95"
+            android:maxLines="2"
             android:textColor="#2C3E50"
-            android:textSize="16sp"
+            android:textSize="13.5sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toTopOf="@id/tvCategoryCount"
             app:layout_constraintEnd_toStartOf="@id/btnEditCategory"
             app:layout_constraintStart_toEndOf="@id/ivCategoryImage"
-            app:layout_constraintTop_toTopOf="@id/ivCategoryImage"
+            app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_chainStyle="packed"
-            tools:text="Pescado Blanco" />
+            tools:text="Mermeladas, Compotas y Chutneys" />
 
         <TextView
             android:id="@+id/tvCategoryCount"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
+            android:layout_marginStart="10dp"
             android:layout_marginTop="2dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="4dp"
             android:textColor="#7F8C8D"
-            android:textSize="13sp"
-            app:layout_constraintBottom_toBottomOf="@id/ivCategoryImage"
+            android:textSize="11.5sp"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/btnEditCategory"
             app:layout_constraintStart_toEndOf="@id/ivCategoryImage"
             app:layout_constraintTop_toBottomOf="@id/tvCategoryName"
@@ -62,10 +64,12 @@
 
         <ImageButton
             android:id="@+id/btnEditCategory"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_edit_category"
+            android:padding="6dp"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_edit"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

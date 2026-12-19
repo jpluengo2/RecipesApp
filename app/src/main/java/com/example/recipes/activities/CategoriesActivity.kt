@@ -29,6 +29,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.example.recipes.R
 import com.example.recipes.adapter.CategoriesAdapter
 import com.example.recipes.data.entities.Category
@@ -297,6 +298,7 @@ class CategoriesActivity : AppCompatActivity() {
             val model = ImageUtils.resolveImageModel(this, selectedImagePath)
             Glide.with(this)
                 .load(model)
+                .diskCacheStrategy(DiskCacheStrategy.NONE)
                 .error(R.drawable.placeholder_food)
                 .centerCrop()
                 .into(ivPreview)
@@ -626,6 +628,7 @@ class CategoriesActivity : AppCompatActivity() {
             val resId = ImageUtils.getDrawableIdByName(holder.image.context, name)
             Glide.with(holder.image.context)
                 .load(resId)
+                .diskCacheStrategy(DiskCacheStrategy.NONE)
                 .error(R.drawable.placeholder_food)
                 .centerCrop()
                 .into(holder.image)

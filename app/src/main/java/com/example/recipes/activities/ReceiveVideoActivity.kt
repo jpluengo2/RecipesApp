@@ -78,6 +78,7 @@ class ReceiveVideoActivity : AppCompatActivity() {
         }
 
         val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
+            ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()
         val extractedUrl = extractFirstUrl(sharedText)
 
         if (extractedUrl == null) {
@@ -124,7 +125,11 @@ class ReceiveVideoActivity : AppCompatActivity() {
                 if (savedPath != null) {
                     val catIntent = Intent(this@ReceiveVideoActivity, CategoriesActivity::class.java).apply {
                         putExtra(CategoriesActivity.EXTRA_INCOMING_IMAGE_PATH, savedPath)
-                        addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        addFlags(
+                            Intent.FLAG_ACTIVITY_NEW_TASK or
+                                Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                                Intent.FLAG_ACTIVITY_SINGLE_TOP
+                        )
                     }
                     startActivity(catIntent)
                 } else {
@@ -245,7 +250,11 @@ class ReceiveVideoActivity : AppCompatActivity() {
 
                 val detailIntent = Intent(this@ReceiveVideoActivity, DetailActivity::class.java).apply {
                     putExtra(DetailActivity.EXTRA_RECIPE_ID, recipe.id)
-                    addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    )
                 }
                 startActivity(detailIntent)
                 finish()

@@ -152,19 +152,27 @@ object WikimediaImageSearcher {
     }
 
     /**
-     * Resuelve una URL compartida desde Google Imágenes, Chrome o una web gastronómica:
-     * - Si contiene el parámetro `imgurl=`, descarga esa imagen directa.
-     * - Sigue redirecciones (ej. images.app.goo.gl / share.google).
-     * - Si el destino es una imagen (Content-Type image), la decodifica directamente.
-     * - Si el destino es HTML, extrae `og:image`, `twitter:image` o `imgurl` y descarga la foto.
+     * Resuelve una URL compartida desde Google Imágenes, Chrome, Samsung Internet o una web gastronómica:
+     * - Si contiene `imgurl=` o `continue=`/`q=` (redirecciones de Google), extrae la URL real.
+     * - Sigue redirecciones HTTP (ej. images.app.goo.gl / share.google).
+     * - Si el destino es una imagen (Content-Type de imagen), la decodifica directamente.
+     * - Si el destino es HTML, extrae múltiples candidatos (`og:image`, `twitter:image`,
+     *   Schema.org JSON-LD `"image"`, `itemprop="image"`, `imgurl=`) y prueba hasta descargar una foto válida,
+     *   enviando `Referer` para sortear bloqueos anti-hotlinking.
      */
     fun downloadBitmapFromSharedWebUrl(rawUrl: String): Bitmap? {
         // 1. Parámetro directo imgurl= (típico de google.com/imgres?imgurl=...)
+        unwrapGoogleRedirect(rawUrl)?.let { unwrapped ->
+            if (unwrapped != rawUrl) {
+                downloadBitmapFromSharedWebUrl(unwrapped)?.let { return it }
+            }
+        }
         try {
             val parsed = Uri.parse(rawUrl)
             val directImgUrl = parsed.getQueryParameter("imgurl")
             if (!directImgUrl.isNullOrBlank()) {
-                downloadBitmapInternal(directImgUrl, BROWSER_USER_AGENT, depth = 0)?.let { return it }
+                downloadBitmapInternal(directImgUrl, BROWSER_USER_AGENT, depth = 0, referer = rawUrl)
+                    ?.let { return it }
             }
         } catch (_: Exception) {
             // Continuar con resolución HTTP
@@ -173,8 +181,27 @@ object WikimediaImageSearcher {
         return resolveAndDownloadHtmlOrImage(rawUrl, depth = 0)
     }
 
+    private fun unwrapGoogleRedirect(urlStr: String): String? {
+        return try {
+            val parsed = Uri.parse(urlStr)
+            val host = parsed.host.orEmpty().lowercase()
+            when {
+                host.contains("consent.google.") -> parsed.getQueryParameter("continue")
+                host.contains("google.") && parsed.path.orEmpty().startsWith("/url") ->
+                    parsed.getQueryParameter("q") ?: parsed.getQueryParameter("url")
+                else -> null
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     private const val BROWSER_USER_AGENT =
         "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+
+    private val NON_PHOTO_URL_WORDS = listOf(
+        "favicon", "logo", "sprite", "avatar", "icon", "badge", "pixel", "blank.", "placeholder"
+    )
 
     private fun pickUserAgentFor(urlStr: String): String {
         return if (urlStr.contains("wikimedia.org", ignoreCase = true) ||
@@ -187,7 +214,16 @@ object WikimediaImageSearcher {
     }
 
     private fun resolveAndDownloadHtmlOrImage(urlStr: String, depth: Int): Bitmap? {
-        if (depth > 5) return null
+        if (depth > 6) return null
+
+        unwrapGoogleRedirect(urlStr)?.let { unwrapped ->
+            if (unwrapped.startsWith("http://") || unwrapped.startsWith("https://")) {
+                if (unwrapped != urlStr) {
+                    return resolveAndDownloadHtmlOrImage(unwrapped, depth + 1)
+                }
+            }
+        }
+
         val connection = try {
             (URL(urlStr).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
@@ -196,6 +232,7 @@ object WikimediaImageSearcher {
                 readTimeout = TIMEOUT_MS
                 setRequestProperty("User-Agent", pickUserAgentFor(urlStr))
                 setRequestProperty("Accept", "image/*,text/html;q=0.9,*/*;q=0.8")
+                setRequestProperty("Accept-Language", "es-ES,es;q=0.9,en;q=0.7")
             }
         } catch (_: Exception) {
             return null
@@ -207,10 +244,10 @@ object WikimediaImageSearcher {
                 val location = connection.getHeaderField("Location")
                 if (!location.isNullOrBlank()) {
                     val resolvedNext = URL(URL(urlStr), location).toString()
-                    // Si la redirección ya trae imgurl= (Google Images redirect), aprovecharlo directo
                     val imgParam = try { Uri.parse(resolvedNext).getQueryParameter("imgurl") } catch (_: Exception) { null }
                     if (!imgParam.isNullOrBlank()) {
-                        downloadBitmapInternal(imgParam, BROWSER_USER_AGENT, depth = 0)?.let { return it }
+                        downloadBitmapInternal(imgParam, BROWSER_USER_AGENT, depth = 0, referer = resolvedNext)
+                            ?.let { return it }
                     }
                     return resolveAndDownloadHtmlOrImage(resolvedNext, depth + 1)
                 }
@@ -222,16 +259,20 @@ object WikimediaImageSearcher {
                 return connection.inputStream.use { BitmapFactory.decodeStream(it) }
             }
 
-            // Leer hasta 180 KB de HTML para extraer og:image / twitter:image / imgurl
+            // Leer hasta 240 KB de HTML para extraer metadatos de foto (og:image, JSON-LD, etc.)
             val html = connection.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
-                val buffer = CharArray(180_000)
+                val buffer = CharArray(240_000)
                 val read = reader.read(buffer)
                 if (read > 0) String(buffer, 0, read) else ""
             }
 
-            val extractedImageUrl = extractImageUrlFromHtml(html, urlStr)
-            if (!extractedImageUrl.isNullOrBlank()) {
-                return downloadBitmapInternal(extractedImageUrl, BROWSER_USER_AGENT, depth = 0)
+            val candidates = extractImageUrlsFromHtml(html, urlStr)
+            for (candidate in candidates) {
+                val bmp = downloadBitmapInternal(candidate, BROWSER_USER_AGENT, depth = 0, referer = urlStr)
+                if (bmp != null && bmp.width >= 100 && bmp.height >= 100) {
+                    return bmp
+                }
+                bmp?.recycle()
             }
             null
         } catch (_: Exception) {
@@ -241,39 +282,73 @@ object WikimediaImageSearcher {
         }
     }
 
-    private fun extractImageUrlFromHtml(html: String, baseUrl: String): String? {
-        if (html.isBlank()) return null
+    private fun extractImageUrlsFromHtml(html: String, baseUrl: String): List<String> {
+        if (html.isBlank()) return emptyList()
 
-        val patterns = listOf(
-            Regex("""<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']""", RegexOption.IGNORE_CASE),
-            Regex("""<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']""", RegexOption.IGNORE_CASE),
-            Regex("""<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']""", RegexOption.IGNORE_CASE),
-            Regex("""<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image["']""", RegexOption.IGNORE_CASE),
-            Regex("""imgurl=(https?%3A%2F%2F[^&"'\s]+)""", RegexOption.IGNORE_CASE),
-            Regex("""(https?://[^\s"'<>]+\.(?:jpg|jpeg|png|webp)(?:\?[^\s"'<>]*)?)""", RegexOption.IGNORE_CASE)
-        )
+        val found = LinkedHashSet<String>()
 
-        for (pattern in patterns) {
-            val match = pattern.find(html) ?: continue
-            var candidate = match.groupValues[1]
+        fun normalizeAndAdd(raw: String, skipLogos: Boolean) {
+            var candidate = raw
                 .replace("&amp;", "&")
+                .replace("\\/", "/")
+                .replace("\\u0026", "&")
                 .trim()
-            if (candidate.startsWith("http%3A", ignoreCase = true) || candidate.startsWith("https%3A", ignoreCase = true)) {
+            if (candidate.startsWith("http%3A", ignoreCase = true) ||
+                candidate.startsWith("https%3A", ignoreCase = true)
+            ) {
                 candidate = Uri.decode(candidate)
             }
             if (candidate.startsWith("//")) {
                 candidate = "https:$candidate"
             } else if (!candidate.startsWith("http://") && !candidate.startsWith("https://")) {
-                candidate = try { URL(URL(baseUrl), candidate).toString() } catch (_: Exception) { continue }
+                candidate = try { URL(URL(baseUrl), candidate).toString() } catch (_: Exception) { return }
             }
-            if (candidate.startsWith("http://") || candidate.startsWith("https://")) {
-                return candidate
+            if (!candidate.startsWith("http://") && !candidate.startsWith("https://")) return
+            val lower = candidate.lowercase()
+            if (lower.endsWith(".svg") || lower.contains(".svg?")) return
+            if (skipLogos && NON_PHOTO_URL_WORDS.any { lower.contains(it) }) return
+            found.add(candidate)
+        }
+
+        // Prioridad 1: metadatos explícitos de imagen principal (OpenGraph, Twitter, Schema.org)
+        val metaPatterns = listOf(
+            Regex("""<meta[^>]+property=["']og:image:secure_url["'][^>]+content=["']([^"']+)["']""", RegexOption.IGNORE_CASE),
+            Regex("""<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']""", RegexOption.IGNORE_CASE),
+            Regex("""<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']""", RegexOption.IGNORE_CASE),
+            Regex("""<meta[^>]+name=["']twitter:image(?::src)?["'][^>]+content=["']([^"']+)["']""", RegexOption.IGNORE_CASE),
+            Regex("""<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image(?::src)?["']""", RegexOption.IGNORE_CASE),
+            Regex("""<meta[^>]+itemprop=["']image["'][^>]+content=["']([^"']+)["']""", RegexOption.IGNORE_CASE),
+            Regex("""<link[^>]+rel=["']image_src["'][^>]+href=["']([^"']+)["']""", RegexOption.IGNORE_CASE),
+            Regex("""imgurl=(https?%3A%2F%2F[^&"'\s]+)""", RegexOption.IGNORE_CASE),
+            // Schema.org JSON-LD muy común en blogs de recetas ("image": "https://..." o "image": ["https://..."])
+            Regex(""""image"\s*:\s*\[?\s*"(https?:\\?/\\?/[^"]+\.(?:jpg|jpeg|png|webp)[^"]*)"""", RegexOption.IGNORE_CASE)
+        )
+
+        for (pattern in metaPatterns) {
+            for (match in pattern.findAll(html).take(3)) {
+                normalizeAndAdd(match.groupValues[1], skipLogos = false)
             }
         }
-        return null
+
+        // Prioridad 2: respaldo buscando fotos reales en el HTML (descartando logos/iconos)
+        val fallbackRegex = Regex(
+            """(https?://[^\s"'<>\\]+\.(?:jpg|jpeg|png|webp)(?:\?[^\s"'<>\\]*)?)""",
+            RegexOption.IGNORE_CASE
+        )
+        for (match in fallbackRegex.findAll(html).take(12)) {
+            if (found.size >= 8) break
+            normalizeAndAdd(match.groupValues[1], skipLogos = true)
+        }
+
+        return found.take(8)
     }
 
-    private fun downloadBitmapInternal(imageUrl: String, userAgent: String, depth: Int): Bitmap? {
+    private fun downloadBitmapInternal(
+        imageUrl: String,
+        userAgent: String,
+        depth: Int,
+        referer: String? = null
+    ): Bitmap? {
         if (depth > 4) return null
         val effectiveAgent = if (userAgent == BROWSER_USER_AGENT) pickUserAgentFor(imageUrl) else userAgent
         val connection = try {
@@ -283,6 +358,10 @@ object WikimediaImageSearcher {
                 connectTimeout = TIMEOUT_MS
                 readTimeout = TIMEOUT_MS
                 setRequestProperty("User-Agent", effectiveAgent)
+                setRequestProperty("Accept", "image/webp,image/apng,image/*,*/*;q=0.8")
+                if (!referer.isNullOrBlank()) {
+                    setRequestProperty("Referer", referer)
+                }
             }
         } catch (_: Exception) {
             return null
@@ -294,7 +373,7 @@ object WikimediaImageSearcher {
                 val location = connection.getHeaderField("Location")
                 if (!location.isNullOrBlank()) {
                     val nextUrl = URL(URL(imageUrl), location).toString()
-                    return downloadBitmapInternal(nextUrl, userAgent, depth + 1)
+                    return downloadBitmapInternal(nextUrl, userAgent, depth + 1, referer = referer)
                 }
             }
             if (code != HttpURLConnection.HTTP_OK) return null

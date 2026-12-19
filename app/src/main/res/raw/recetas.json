@@ -566,8 +566,8 @@
         "Grasa":  7.0,
         "Sal":  3.0,
         "Rating":  5.0,
-        "Imagen":  "cat_desayuno.jpg",
-        "Category":  "Desayunos y Granola"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "273",
@@ -2066,8 +2066,8 @@
         "Grasa":  21.0,
         "Sal":  278.0,
         "Rating":  5.0,
-        "Imagen":  "cat_ensalada_verde.jpg",
-        "Category":  "Ensaladas"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "1025",
@@ -2966,8 +2966,8 @@
         "Grasa":  18.0,
         "Sal":  162.0,
         "Rating":  5.0,
-        "Imagen":  "cat_calabaza.jpg",
-        "Category":  "Calabaza, Calabacín y Maíz"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "1474",
@@ -7916,8 +7916,8 @@
         "Grasa":  15.0,
         "Sal":  591.0,
         "Rating":  5.0,
-        "Imagen":  "cat_ensalada_verde.jpg",
-        "Category":  "Ensaladas"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "3898",
@@ -12566,8 +12566,8 @@
         "Grasa":  17.0,
         "Sal":  1424.0,
         "Rating":  5.0,
-        "Imagen":  "cat_verduras_asadas.jpg",
-        "Category":  "Verduras Asadas y Guarniciones"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "6507",
@@ -14186,8 +14186,8 @@
         "Grasa":  null,
         "Sal":  null,
         "Rating":  5.0,
-        "Imagen":  "cat_tomate.jpg",
-        "Category":  "Tomates, Pimientos y Berenjenas"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "7334",
@@ -14966,8 +14966,8 @@
         "Grasa":  null,
         "Sal":  null,
         "Rating":  5.0,
-        "Imagen":  "cat_legumbres.jpg",
-        "Category":  "Legumbres y Potajes"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "7734",
@@ -16376,8 +16376,8 @@
         "Grasa":  6.0,
         "Sal":  299.0,
         "Rating":  5.0,
-        "Imagen":  "cat_verduras_asadas.jpg",
-        "Category":  "Verduras Asadas y Guarniciones"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "8560",
@@ -16931,8 +16931,8 @@
         "Grasa":  10.0,
         "Sal":  344.0,
         "Rating":  5.0,
-        "Imagen":  "cat_verduras_asadas.jpg",
-        "Category":  "Verduras Asadas y Guarniciones"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "8867",
@@ -18806,8 +18806,8 @@
         "Grasa":  2.0,
         "Sal":  43.0,
         "Rating":  5.0,
-        "Imagen":  "cat_quinoa_cuscus.jpg",
-        "Category":  "Cereales y Semillas"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "10003",
@@ -18986,8 +18986,8 @@
         "Grasa":  8.0,
         "Sal":  101.0,
         "Rating":  5.0,
-        "Imagen":  "cat_verduras_asadas.jpg",
-        "Category":  "Verduras Asadas y Guarniciones"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "10068",
@@ -19196,8 +19196,8 @@
         "Grasa":  14.0,
         "Sal":  43.0,
         "Rating":  5.0,
-        "Imagen":  "cat_ensalada_verde.jpg",
-        "Category":  "Ensaladas"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "10159",
@@ -19616,8 +19616,8 @@
         "Grasa":  null,
         "Sal":  null,
         "Rating":  5.0,
-        "Imagen":  "cat_legumbres.jpg",
-        "Category":  "Legumbres y Potajes"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "10869",
@@ -22046,8 +22046,8 @@
         "Grasa":  75.0,
         "Sal":  731.0,
         "Rating":  5.0,
-        "Imagen":  "cat_verduras_asadas.jpg",
-        "Category":  "Verduras Asadas y Guarniciones"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "11816",
@@ -22211,8 +22211,8 @@
         "Grasa":  26.0,
         "Sal":  321.0,
         "Rating":  5.0,
-        "Imagen":  "cat_sopa.jpg",
-        "Category":  "Sopas y Caldos"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "11963",
@@ -23876,8 +23876,8 @@
         "Grasa":  1.0,
         "Sal":  14.0,
         "Rating":  5.0,
-        "Imagen":  "cat_helado.jpg",
-        "Category":  "Helados y Sorbetes"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "12896",
@@ -25736,8 +25736,8 @@
         "Grasa":  31.0,
         "Sal":  3.0,
         "Rating":  5.0,
-        "Imagen":  "cat_tarta_fruta.jpg",
-        "Category":  "Tartas de Frutas"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "14161",
@@ -27191,8 +27191,8 @@
         "Grasa":  null,
         "Sal":  null,
         "Rating":  5.0,
-        "Imagen":  "cat_chocolate.jpg",
-        "Category":  "Chocolate, Bombones y Dulces"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "14980",
@@ -28136,8 +28136,8 @@
         "Grasa":  4.0,
         "Sal":  32.0,
         "Rating":  5.0,
-        "Imagen":  "cat_batido.jpg",
-        "Category":  "Batidos y Smoothies"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "15461",
@@ -30461,8 +30461,8 @@
         "Grasa":  19.0,
         "Sal":  118.0,
         "Rating":  5.0,
-        "Imagen":  "cat_ensalada_verde.jpg",
-        "Category":  "Ensaladas"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "16787",
@@ -30521,8 +30521,8 @@
         "Grasa":  26.0,
         "Sal":  895.0,
         "Rating":  5.0,
-        "Imagen":  "cat_tomate.jpg",
-        "Category":  "Tomates, Pimientos y Berenjenas"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "16829",
@@ -30896,8 +30896,8 @@
         "Grasa":  null,
         "Sal":  null,
         "Rating":  5.0,
-        "Imagen":  "cat_legumbres.jpg",
-        "Category":  "Legumbres y Potajes"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "17060",
@@ -33146,8 +33146,8 @@
         "Grasa":  10.0,
         "Sal":  542.0,
         "Rating":  5.0,
-        "Imagen":  "cat_patatas.jpg",
-        "Category":  "Patatas y Tubérculos"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "18445",
@@ -34196,8 +34196,8 @@
         "Grasa":  17.0,
         "Sal":  559.0,
         "Rating":  5.0,
-        "Imagen":  "cat_verduras_asadas.jpg",
-        "Category":  "Verduras Asadas y Guarniciones"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "18990",
@@ -35126,8 +35126,8 @@
         "Grasa":  null,
         "Sal":  null,
         "Rating":  5.0,
-        "Imagen":  "cat_sopa.jpg",
-        "Category":  "Sopas y Caldos"
+        "Imagen":  "cat_vegano.jpg",
+        "Category":  "Dieta Vegana"
     },
     {
         "id":  "19680",

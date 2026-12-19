@@ -28,12 +28,14 @@ class ReceiveImageActivity : AppCompatActivity() {
             return
         }
 
-        val imageUri: Uri? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val streamUri: Uri? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
         } else {
             @Suppress("DEPRECATION")
             intent.getParcelableExtra(Intent.EXTRA_STREAM)
         }
+        val imageUri: Uri? = streamUri
+            ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
 
         if (imageUri == null) {
             Toast.makeText(this, R.string.category_image_error, Toast.LENGTH_SHORT).show()
@@ -49,7 +51,11 @@ class ReceiveImageActivity : AppCompatActivity() {
                 if (savedPath != null) {
                     val catIntent = Intent(this@ReceiveImageActivity, CategoriesActivity::class.java).apply {
                         putExtra(CategoriesActivity.EXTRA_INCOMING_IMAGE_PATH, savedPath)
-                        addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        addFlags(
+                            Intent.FLAG_ACTIVITY_NEW_TASK or
+                                Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                                Intent.FLAG_ACTIVITY_SINGLE_TOP
+                        )
                     }
                     startActivity(catIntent)
                 } else {
