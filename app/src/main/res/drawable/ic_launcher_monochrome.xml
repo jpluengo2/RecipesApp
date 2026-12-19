@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Aro exterior del plato -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,30 A24,24 0 1,1 53.99,30 Z"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FF000000" />
+
+    <!-- Tenedor -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M46.8,51.2 L46.8,67.5"
+        android:strokeWidth="3.0"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M43.6,40.5 L43.6,48.6 M46.8,40.5 L46.8,49.8 M50.0,40.5 L50.0,48.6"
+        android:strokeWidth="1.75"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M43.6,48.4 A3.2,2.8 0 0,0 50.0,48.4"
+        android:strokeWidth="1.85"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round" />
+
+    <!-- Cuchara -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M61.2,52.8 L61.2,67.5"
+        android:strokeWidth="3.0"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M61.2,39.8 C64.2,39.8 65.8,43.0 65.8,46.8 C65.8,50.5 64.0,53.4 61.2,53.4 C58.4,53.4 56.6,50.5 56.6,46.8 C56.6,43.0 58.2,39.8 61.2,39.8 Z" />
+
+</vector>
