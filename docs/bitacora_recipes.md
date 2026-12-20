@@ -161,10 +161,38 @@
    - Diseñado e instalado el **Adaptive Icon vectorial** oficial ([ic_launcher_background.xml](file:///F:/Android_Proyectos/RecipesApp/app/src/main/res/drawable/ic_launcher_background.xml) degradado dorado `#FFCA28 → #F57C00`, [ic_launcher_foreground.xml](file:///F:/Android_Proyectos/RecipesApp/app/src/main/res/drawable/ic_launcher_foreground.xml) plato blanco con tenedor, cuchara y hoja de albahaca en zona segura `66dp`, más capa [ic_launcher_monochrome.xml](file:///F:/Android_Proyectos/RecipesApp/app/src/main/res/drawable/ic_launcher_monochrome.xml) para iconos temáticos Samsung One UI / Android 13+) y los 10 mipmaps PNG (`mdpi`–`xxxhdpi`, eliminados los `.webp` verdes por defecto).
    - Configurada firma local de producción en `app/build.gradle.kts` mediante `keystore/recipes-release.jks` + `keystore.properties` (excluidos de Git en `.gitignore`).
    - Compilado `:app:assembleRelease`, verificado criptográficamente con `apksigner` (esquema v2, RSA 2048) y publicada copia final **`RecipesApp-v1.0.apk`** (`~11,8 MB`) en `F:\Android_Proyectos\RecipesApp\release\` y en Google Drive (`I:\Mi unidad\AiRecipes\RecipesApp-v1.0.apk`) lista para instalar en el Samsung Galaxy A14 y distribuir a familiares y amigos.
-7. **Commit y `push` a GitHub (2026-12-19):** Sincronizada la rama `origin/main` con la versión `v1.0` completa (icono oficial, configuración segura de firma y 66 categorías al 100%).
+7. **Commit y `push` a GitHub (2026-12-19):** Sincronizada la rama `origin/main` con la versión `v1.0` (icono oficial, configuración segura de firma y 66 categorías al 100%).
 
-### Estado actual del proyecto
-- **Versión distribuible:** **`RecipesApp-v1.0.apk`** firmado (`release`, verificado v2) disponible en Google Drive (`I:\Mi unidad\AiRecipes\RecipesApp-v1.0.apk`).
+---
+
+## Sesión 3 — 2026-12-20: Pulido tras pruebas en Galaxy A14, PDF Editorial, Modo «Ver vídeo» Integrado y Entrega Final v1.0
+
+> **Listo para importar en Gemini Notebook («PROJECT: Recetas de Cocina»).**  
+> **Copia publicada también en Google Drive:** `I:\Mi unidad\Recipes\bitacora_recipes.md` junto a `I:\Mi unidad\Recipes\RecipesApp-v1.0.apk`.
+
+### Logros finales de la entrega v1.0
+1. **Cabecera de receta blindada en `DetailActivity` (`activity_detail.xml`):**
+   - Corregido el desplazamiento que se producía con categorías largas (*Mermeladas, Compotas y Chutneys*, *Quiches, Empanadas y Tartas Saladas*): la etiqueta dorada ahora vive dentro de un contenedor de ancho flexible (`weight="1"`, `maxLines="2"`, `breakStrategy="balanced"`) y los 3 botones (**editar categoría**, **favorito** y **compartir**) conservan su ancho reservado a la derecha, garantizando visibilidad total en cualquier móvil.
+2. **Compartir receta en PDF Editorial A4 + enlace de vídeo aparte:**
+   - Creado el generador nativo 100% offline `RecipePdfGenerator.kt` (`android.graphics.pdf.PdfDocument`, sin librerías externas) que genera una ficha de revista A4 optimizada (~`200 KB`, foto real redondeada a 150 DPI, cabecera morada/dorada con valoración, etiqueta de categoría, descripción, 4 cajas nutricionales, ingredientes con viñetas, preparación numerada con paginación automática y caja roja con el enlace de vídeo si existe).
+   - Registrado `FileProvider` en `AndroidManifest.xml` + `res/xml/file_paths.xml` y actualizado `DetailActivity.kt` (`application/pdf` + `ClipData` + `FLAG_GRANT_READ_URI_PERMISSION`) adjuntando el PDF `Receta_<Nombre>.pdf` y un mensaje breve limpio debajo con título, categoría y el **enlace clicable de YouTube** (si tiene vídeo guardado).
+3. **Nuevo modo «Ver vídeo» integrado dentro de la app (`VideoPlayerActivity`):**
+   - Integrada la librería oficial embebida `com.pierfrancescosoffritti.androidyoutubeplayer:core:13.1.0` en `app/build.gradle.kts`.
+   - Creada `VideoPlayerActivity.kt` + `activity_video_player.xml` + tema `Theme.Recipes.VideoPlayer`: al pulsar **«Ver vídeo guardado»** en `DetailActivity`, el vídeo se reproduce directamente dentro de **Recipes** en pantalla negra limpia a tamaño completo (tanto vídeos verticales *Shorts* como horizontales `16:9`), sin comentarios ni interfaz de YouTube, con pantalla completa horizontal sin reiniciar el vídeo al girar (`configChanges`), soporte universal de URLs (`watch?v=`, `youtu.be/`, `/shorts/`, `/live/`, `/embed/`), botón discreto `YouTube` y respaldo automático a YouTube si el autor bloqueó la inserción embebida.
+4. **Modo «Pantalla encendida al cocinar» (`DetailActivity.kt`):**
+   - Añadido `WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON` en `DetailActivity` para que el teléfono no bloquee la pantalla mientras se siguen los ingredientes y pasos en la cocina (al salir de la receta se restaura el comportamiento normal).
+5. **Estrategia documentada para expansión futura del recetario (`v1.1` / `v2.0`):**
+   - Con **2.384 recetas únicas** (más de 6,5 años cocinando un plato distinto cada día), se decide lanzar esta `v1.0` sencilla y limpia como regalo navideño y recoger feedback real de familiares y amigos.
+   - Arquitectura preparada para futuras importaciones masivas (ej. recetario español tradicional o recetas familiares) mediante normalización con IDs con prefijo propio, reclasificación automática (`reclassify_recipes.ps1`), inserción incremental no destructiva en Room (`INSERT OR IGNORE`) y actualización directa sobre la misma firma `keystore/recipes-release.jks` sin perder favoritos, vídeos ni categorías personalizadas.
+6. **Entrega final v1.0 publicada:**
+   - Recompilado `:app:assembleRelease` final, verificado criptográficamente con `apksigner` (esquema v2, RSA 2048).
+   - Copiados en Google Drive (`I:\Mi unidad\Recipes\`): **`RecipesApp-v1.0.apk`** y **`bitacora_recipes.md`**.
+   - Sincronizado commit final `v1.0` en GitHub (`origin/main`).
+
+### Estado Final — Entrega Navidad v1.0
+- **APK Release firmado y verificado:** `I:\Mi unidad\Recipes\RecipesApp-v1.0.apk` (copia local en `F:\Android_Proyectos\RecipesApp\release\RecipesApp-v1.0.apk`).
+- **Bitácora para Gemini Notebook:** `I:\Mi unidad\Recipes\bitacora_recipes.md` (y `docs/bitacora_recipes.md` en GitHub).
 - **Catálogo:** **66 categorías** (0 vacías) | **2.384 recetas únicas** | **100% de cobertura fotográfica real (0% placeholders)**.
 - **Base de datos:** Room `2.8.5`, esquema **v7** con migraciones no destructivas `4→5→6→7`.
-- **Estado general:** Aplicación completa, estable, con identidad visual propia, verificada en dispositivo físico (Samsung Galaxy J7 API 28), lista para pruebas en Samsung Galaxy A14 y para regalar a familiares y amigos.
+- **Identidad visual:** Icono oficial **«Plato Minimalista»** (Adaptive Icon + monochrome + mipmaps `mdpi`–`xxxhdpi`).
+- **Dispositivos validados:** Emulador API 36.1, Samsung Galaxy J7 (API 28) y pruebas en Samsung Galaxy A14.

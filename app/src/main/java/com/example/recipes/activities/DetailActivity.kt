@@ -1,6 +1,7 @@
 package com.example.recipes.activities
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -12,12 +13,14 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.util.Patterns
 import android.view.View
+import android.view.WindowManager
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ListView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
@@ -28,6 +31,7 @@ import com.example.recipes.data.entities.Recipe
 import com.example.recipes.databinding.ActivityDetailBinding
 import com.example.recipes.utils.AppDatabase
 import com.example.recipes.utils.ImageUtils
+import com.example.recipes.utils.RecipePdfGenerator
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -46,6 +50,8 @@ class DetailActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Mantener la pantalla encendida mientras se consulta una receta cocinando
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         binding = ActivityDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -69,7 +75,15 @@ class DetailActivity : AppCompatActivity() {
             val recipe = currentRecipe ?: return@setOnClickListener
             val savedUrl = recipe.videoUrl?.trim()
             if (!savedUrl.isNullOrEmpty()) {
-                openExternalUrl(savedUrl)
+                if (VideoPlayerActivity.extractYouTubeVideoId(savedUrl) != null) {
+                    val playerIntent = Intent(this, VideoPlayerActivity::class.java).apply {
+                        putExtra(VideoPlayerActivity.EXTRA_VIDEO_URL, savedUrl)
+                        putExtra(VideoPlayerActivity.EXTRA_RECIPE_TITLE, recipe.name)
+                    }
+                    startActivity(playerIntent)
+                } else {
+                    openExternalUrl(savedUrl)
+                }
             } else {
                 openYouTubeSearch(recipe)
             }
@@ -300,47 +314,47 @@ class DetailActivity : AppCompatActivity() {
     private fun shareCurrentRecipe() {
         val recipe = currentRecipe ?: return
 
-        val cal = recipe.calories?.toInt() ?: 0
-        val prot = recipe.proteins?.toInt() ?: 0
-        val fat = recipe.fat?.toInt() ?: 0
-        val salt = recipe.salt?.toInt() ?: 0
+        Toast.makeText(this, R.string.share_pdf_generating, Toast.LENGTH_SHORT).show()
 
-        val sb = StringBuilder()
-        sb.append("🍽️ ").append(recipe.name).append("\n")
-        if (recipe.category.isNotBlank()) {
-            sb.append("🏷️ Categoría: ").append(recipe.category).append("\n")
-        }
-        if (cal > 0 || prot > 0 || fat > 0 || salt > 0) {
-            sb.append("📊 ")
-                .append("${cal} kcal · ${prot}g prot · ${fat}g grasas · ${salt}mg sal")
-                .append("\n")
-        }
-        if (!recipe.description.isNullOrBlank()) {
-            sb.append("\n").append(recipe.description.trim()).append("\n")
-        }
+        lifecycleScope.launch(Dispatchers.IO) {
+            val pdfFile = RecipePdfGenerator.generateRecipePdf(this@DetailActivity, recipe)
+            withContext(Dispatchers.Main) {
+                if (pdfFile == null || !pdfFile.exists()) {
+                    Toast.makeText(this@DetailActivity, R.string.share_pdf_error, Toast.LENGTH_SHORT).show()
+                    return@withContext
+                }
 
-        val ingredientsFormatted = formatAsList(recipe.ingredients, "•")
-        if (ingredientsFormatted.isNotBlank()) {
-            sb.append("\n🛒 INGREDIENTES:\n").append(ingredientsFormatted).append("\n")
-        }
+                val pdfUri = FileProvider.getUriForFile(
+                    this@DetailActivity,
+                    "${packageName}.fileprovider",
+                    pdfFile
+                )
 
-        val instructionsFormatted = formatAsNumberedSteps(recipe.instructions)
-        if (instructionsFormatted.isNotBlank()) {
-            sb.append("\n👨‍🍳 PREPARACIÓN:\n").append(instructionsFormatted).append("\n")
-        }
+                val caption = buildString {
+                    append("🍽️ *").append(recipe.name.trim()).append("*")
+                    if (recipe.category.isNotBlank()) {
+                        append(" (").append(recipe.category.trim()).append(")")
+                    }
+                    append("\nTe comparto la receta en PDF.")
+                    if (!recipe.videoUrl.isNullOrBlank()) {
+                        append("\n▶️ Vídeo paso a paso: ").append(recipe.videoUrl.trim())
+                    }
+                }
 
-        if (!recipe.videoUrl.isNullOrBlank()) {
-            sb.append("\n🎬 Vídeo: ").append(recipe.videoUrl.trim()).append("\n")
-        }
+                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/pdf"
+                    putExtra(Intent.EXTRA_STREAM, pdfUri)
+                    putExtra(Intent.EXTRA_SUBJECT, "Receta: ${recipe.name}")
+                    putExtra(Intent.EXTRA_TEXT, caption)
+                    clipData = ClipData.newRawUri(recipe.name, pdfUri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
 
-        sb.append("\n— Compartido desde RecipesApp")
-
-        val sendIntent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, recipe.name)
-            putExtra(Intent.EXTRA_TEXT, sb.toString())
+                startActivity(
+                    Intent.createChooser(sendIntent, getString(R.string.share_recipe_chooser))
+                )
+            }
         }
-        startActivity(Intent.createChooser(sendIntent, getString(R.string.share_recipe_chooser)))
     }
 
     private fun showCategoryPickerDialog() {
@@ -418,13 +432,5 @@ class DetailActivity : AppCompatActivity() {
         return lines.joinToString("\n") { line ->
             "$marker  ${line.trim().removePrefix("-").removePrefix("•").trim()}"
         }
-    }
-
-    private fun formatAsNumberedSteps(text: String?): String {
-        if (text.isNullOrEmpty()) return ""
-        val lines = text.split(Regex("[\n]")).filter { it.isNotBlank() }
-        return lines.mapIndexed { idx, line ->
-            "${idx + 1}. ${line.trim().removePrefix("-").removePrefix("•").trim()}"
-        }.joinToString("\n\n")
     }
 }

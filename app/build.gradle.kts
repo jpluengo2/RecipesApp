@@ -83,4 +83,7 @@ dependencies {
 
     implementation("com.github.bumptech.glide:glide:4.16.0")
 
+    // Reproductor oficial embebido de YouTube (modo "Ver vídeo" sin salir de la app)
+    implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:13.1.0")
+
 }

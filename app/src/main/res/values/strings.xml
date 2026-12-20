@@ -17,7 +17,9 @@
     <string name="clear_filter">Ver todas</string>
     <string name="favorite_added">Añadida a favoritas</string>
     <string name="favorite_removed">Quitada de favoritas</string>
-    <string name="share_recipe_chooser">Compartir receta con…</string>
+    <string name="share_recipe_chooser">Compartir receta (PDF) con…</string>
+    <string name="share_pdf_generating">Preparando ficha de receta en PDF…</string>
+    <string name="share_pdf_error">No se pudo generar el PDF de la receta</string>
     <string name="section_related_videos">Vídeos relacionados</string>
     <string name="video_search_youtube">Buscar vídeo en YouTube</string>
     <string name="video_watch_saved">Ver vídeo guardado</string>
@@ -34,6 +36,8 @@
     <string name="video_removed_toast">Enlace borrado (vuelve la búsqueda automática)</string>
     <string name="video_invalid_url">Introduce una dirección web válida (ej. https://youtu.be/…)</string>
     <string name="video_no_app_error">No se encontró una aplicación para abrir el vídeo</string>
+    <string name="video_open_external">YouTube</string>
+    <string name="video_embed_restricted">El autor restringió la reproducción integrada. Abriendo en YouTube…</string>
     <string name="cd_edit_video">Editar enlace de vídeo</string>
     <string name="share_target_label">Guardar en Recipes</string>
     <string name="share_image_target_label">Guardar foto en Recipes</string>
